@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Antoki para restaurantes</title>
+<meta name="claude:search" content="Sitio informativo de Antoki, una app de reseñas de comida local organizada por platillo, dirigido a restaurantes. Fondo negro con secciones de pantalla completa que se animan al hacer scroll, un teléfono que muestra pantallas preliminares de la app, pasos para registrarse y lo que viene. Estilo de página de producto tipo Apple, en negro con rojo y amarillo.">
+<meta name="description" content="Antoki es la nueva app de reseñas de comida local, platillo por platillo. Registra tu restaurante y sé de los primeros.">
+<meta name="theme-color" content="#0a0807">
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/iconos/icono-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css?v=1">
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <a class="logo" href="#inicio" aria-label="Antoki, inicio">Ant<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#ffc23d"/><circle cx="16" cy="16" r="9.5" fill="#fff"/><path d="M11 16.5c1.4 2.6 3 3.6 5 3.6s3.6-1 5-3.6" stroke="#d63a24" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>ki</a>
+  <nav class="links" aria-label="Secciones">
+    <a href="#app">La app</a>
+    <a href="#restaurantes">Para restaurantes</a>
+    <a href="#futuro">Lo que viene</a>
+  </nav>
+  <a class="btn sm" href="https://docs.google.com/forms/d/e/1FAIpQLSdzVbqhWZOs2Dn0nxz_Y-uakiUyD7AHdv-hH9KhXOomZeOcBQ/viewform" target="_blank" rel="noopener">Registrarme</a>
+</header>
+
+<main>
+
+<!-- HERO: el texto se desvanece y el teléfono sube al hacer scroll -->
+<section class="hero scrub" id="inicio">
+  <div class="stick">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="hero-txt">
+      <p class="pill"><span class="dot"></span>Piloto en Morelia, Michoacán</p>
+      <h1>Lo mejor de tu ciudad,<br><span class="grad">platillo por platillo.</span></h1>
+      <p class="lead">Antoki es la nueva app de reseñas de comida local. Aquí la gente no califica restaurantes en general: califica el taco, la birria, el café.</p>
+      <div class="row">
+        <a class="btn" href="https://docs.google.com/forms/d/e/1FAIpQLSdzVbqhWZOs2Dn0nxz_Y-uakiUyD7AHdv-hH9KhXOomZeOcBQ/viewform" target="_blank" rel="noopener">Registra tu restaurante</a>
+        <a class="txtlink" href="#app">Ver cómo funciona <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+    <div class="hero-phone">
+      <div class="phone"><img src="img/ui/2A-platillo-inicio.webp" alt="Pantalla de inicio preliminar de Antoki con el platillo número uno de la semana y una lista de los mejor calificados" width="600" height="1298"></div>
+      <p class="tag">Diseño preliminar · no es la versión final</p>
+    </div>
+  </div>
+</section>
+
+<!-- FRASE: las palabras se iluminan con el scroll -->
+<section class="statement scrub" aria-label="Nuestra idea">
+  <div class="stick">
+    <p class="words" id="words">La gente no busca un restaurante. Busca un antojo. Antoki le dice dónde está el mejor de la ciudad, y quién lo prepara.</p>
+  </div>
+</section>
+
+<!-- HISTORIA: teléfono fijo, las pantallas cambian con cada paso -->
+<section class="story" id="app">
+  <div class="story-head reveal">
+    <p class="kicker">La app</p>
+    <h2>Pensada para decidir qué comer en segundos.</h2>
+  </div>
+  <div class="story-grid">
+    <div class="steps" id="steps"></div>
+    <div class="story-phone" aria-hidden="true">
+      <div class="phone" id="storyPhone"></div>
+      <p class="tag">Diseño preliminar · no es la versión final</p>
+    </div>
+  </div>
+</section>
+
+<!-- CÓMO FUNCIONA PARA RESTAURANTES -->
+<section class="how" id="restaurantes">
+  <div class="wrap">
+    <div class="reveal">
+      <p class="kicker">Para restaurantes</p>
+      <h2>Tres pasos para estar en Antoki desde el primer día.</h2>
+    </div>
+    <ol class="how-list">
+      <li class="reveal"><span class="n">1</span><h3>Te registras</h3><p>Llenas un formulario corto con los datos de tu restaurante. Te toma un par de minutos.</p></li>
+      <li class="reveal"><span class="n">2</span><h3>Recibes tus QR</h3><p>Te damos tarjetas con código QR para tus mesas, o para que tus meseros las entreguen con la cuenta.</p></li>
+      <li class="reveal"><span class="n">3</span><h3>Tus clientes opinan</h3><p>Escanean, califican tus platillos y esas reseñas estarán en Antoki desde el día del lanzamiento.</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- BENEFICIOS -->
+<section class="perks">
+  <div class="wrap">
+    <div class="big reveal">
+      <p class="huge">Gratis.</p>
+      <p class="lead">Registrarse en Antoki no cuesta nada durante el lanzamiento. Solo queremos que la gente encuentre la buena comida que ya haces.</p>
+    </div>
+    <div class="perk-grid">
+      <article class="perk reveal">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="21" cy="21" r="12"/><path d="M30 30l9 9"/></svg>
+        <h3>Te encuentran por lo que mejor haces</h3>
+        <p>Cuando alguien busca “birria” o “café de especialidad”, apareces tú, si tus clientes te ponen arriba.</p>
+      </article>
+      <article class="perk reveal">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 12h32v20H22l-8 7v-7H8z"/></svg>
+        <h3>Opiniones que te sirven</h3>
+        <p>Sabes qué platillos encantan y qué se puede mejorar, platillo por platillo, no solo una calificación general.</p>
+      </article>
+      <article class="perk reveal">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z"/></svg>
+        <h3>Ser de los primeros</h3>
+        <p>Los restaurantes fundadores llegan al lanzamiento con reseñas reales y un lugar en los primeros rankings de la ciudad.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- VALORES -->
+<section class="values" aria-labelledby="valores-t">
+  <div class="wrap">
+    <p class="kicker reveal" id="valores-t">Lo que nos mueve</p>
+    <ul class="vlist">
+      <li class="reveal"><strong>Lo local primero.</strong> <span>Las fondas, taquerías y cafés de la esquina merecen ser encontrados.</span></li>
+      <li class="reveal"><strong>Opiniones honestas.</strong> <span>Reseñas de personas reales, que la comunidad puede validar y reportar.</span></li>
+      <li class="reveal"><strong>Simple para todos.</strong> <span>Si tu abuela no la entiende a la primera, la rediseñamos.</span></li>
+      <li class="reveal"><strong>De Morelia para México.</strong> <span>Empezamos aquí, con la mira puesta en todo el país.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- GALERÍA -->
+<section class="gallery" aria-labelledby="gal-t">
+  <div class="wrap gal-head">
+    <div class="reveal">
+      <p class="kicker">En exploración</p>
+      <h2 id="gal-t">Más ideas sobre la mesa.</h2>
+      <p class="lead">Estamos probando varias direcciones de diseño. Ninguna de estas pantallas es la versión final.</p>
+    </div>
+    <div class="gal-btns">
+      <button type="button" id="galPrev" aria-label="Pantalla anterior">‹</button>
+      <button type="button" id="galNext" aria-label="Pantalla siguiente">›</button>
+    </div>
+  </div>
+  <div class="track" id="track" tabindex="0" aria-label="Pantallas preliminares"></div>
+</section>
+
+<!-- LÍNEA DE TIEMPO -->
+<section class="future scrub" id="futuro">
+  <div class="wrap">
+    <div class="reveal">
+      <p class="kicker">Lo que viene</p>
+      <h2>Empezamos en Morelia.<br>No nos vamos a quedar ahí.</h2>
+    </div>
+    <div class="tl">
+      <div class="tl-bar" aria-hidden="true"><i></i></div>
+      <div class="tl-item reveal"><span>Hoy</span><h3>Restaurantes fundadores</h3><p>Registramos a los primeros restaurantes de Morelia y empezamos a juntar reseñas.</p></div>
+      <div class="tl-item reveal"><span>2027</span><h3>Lanzamiento en Morelia</h3><p>Antoki abre al público como app web, en celular y computadora.</p></div>
+      <div class="tl-item reveal"><span>Después</span><h3>Más ciudades</h3><p>Llegamos a otras ciudades de México y a App Store y Google Play.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA FINAL -->
+<section class="cta">
+  <div class="wrap reveal">
+    <svg class="plate" viewBox="0 0 32 32" aria-hidden="true"><circle class="ring" cx="16" cy="16" r="13.4" fill="none" stroke="#ffc23d" stroke-width="3.2"/><circle cx="16" cy="16" r="9.5" fill="#fff"/><path class="smile" d="M11 16.5c1.4 2.6 3 3.6 5 3.6s3.6-1 5-3.6" stroke="#d63a24" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+    <h2>Sé de los primeros restaurantes en Antoki.</h2>
+    <p class="lead">El registro es gratis y toma un par de minutos.</p>
+    <a class="btn lg" href="https://docs.google.com/forms/d/e/1FAIpQLSdzVbqhWZOs2Dn0nxz_Y-uakiUyD7AHdv-hH9KhXOomZeOcBQ/viewform" target="_blank" rel="noopener">Registra tu restaurante</a>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <a class="logo" href="#inicio" aria-label="Antoki, volver arriba">Ant<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#ffc23d"/><circle cx="16" cy="16" r="9.5" fill="#fff"/><path d="M11 16.5c1.4 2.6 3 3.6 5 3.6s3.6-1 5-3.6" stroke="#d63a24" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>ki</a>
+    <p>Las pantallas mostradas son diseños preliminares y pueden cambiar. Los restaurantes, platillos y reseñas que aparecen en ellas son ejemplos.</p>
+    <p>© 2026 Antoki · Morelia, Michoacán</p>
+  </div>
+</footer>
+
+<script src="js/app.js?v=1"></script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+</body>
+</html>
