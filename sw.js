@@ -1,7 +1,7 @@
 // Antoki · caché de la página. Sube la versión en cada cambio (y el ?v= en index.html).
-const CACHE = 'antoki-web-v1';
+const CACHE = 'antoki-web-v4';
 const ARCHIVOS = [
-  './', 'index.html', 'css/app.css?v=1', 'js/app.js?v=1', 'img/logo.svg',
+  './', 'index.html', 'css/app.css?v=4', 'js/app.js?v=4', 'img/logo.svg', 'aviso-de-privacidad.html',
   'img/ui/2A-platillo-inicio.webp', 'img/ui/3A-momento-bienvenida.webp'
 ];
 self.addEventListener('install', e => {

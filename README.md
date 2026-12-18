@@ -9,6 +9,7 @@ Sitio estático (HTML, CSS y JavaScript sin compilar), instalable como PWA, sigu
 
 ```
 index.html             página principal
+aviso-de-privacidad.html  aviso de privacidad
 css/app.css            estilos y animaciones de la marca
 js/app.js              animaciones de scroll, pasos de la app y galería
 sw.js                  caché de la PWA

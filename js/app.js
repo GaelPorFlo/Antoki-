@@ -77,6 +77,14 @@
   const nav = $('#nav');
   const clamp = v => Math.min(1, Math.max(0, v));
   let ticking = false;
+  // El teléfono de la portada arranca justo debajo del texto, sin taparlo
+  const heroTxt = $('.hero-txt'), heroPhone = $('.hero-phone');
+  const placePhone = () => {
+    const vh = innerHeight, ph = heroPhone.offsetHeight;
+    const txtBottom = heroTxt.offsetTop + heroTxt.offsetHeight;
+    const top = Math.max(txtBottom + 40, vh * 0.6);
+    heroPhone.style.setProperty('--off', Math.max(0, top - (vh - ph)) + 'px');
+  };
   const update = () => {
     ticking = false;
     const vh = innerHeight;
@@ -96,6 +104,7 @@
   };
   const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
   addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', onScroll);
+  addEventListener('resize', () => { placePhone(); onScroll(); });
+  if (!reduce) { placePhone(); document.fonts?.ready.then(placePhone); }
   update();
 }
