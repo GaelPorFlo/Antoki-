@@ -536,7 +536,45 @@
     const bf = $('.btn-filtros'); if (bf) bf.innerHTML = ico('filtro') + (nFiltros() ? `<b>${nFiltros()}</b>` : '');
   }
 
-  let mapa = null, capaMarcas = null, restSel = null;
+  let mapa = null, capaMarcas = null, restSel = null, enMapa = [];
+  // Marcas del mapa: junta los lugares que se encimarían y pone el nombre solo donde cabe.
+  function pintarMarcas(animar = false) {
+    if (!mapa || !capaMarcas) return;
+    capaMarcas.clearLayers();
+    const grupos = [];
+    const orden = enMapa.slice().sort((a, b) => (b.r.id === restSel) - (a.r.id === restSel) || b.mejor.stats.total - a.mejor.stats.total);
+    for (const x of orden) {
+      const pt = mapa.project([x.r.lat, x.r.lng]);
+      const g = grupos.find(o => o.lugares[0].r.id !== restSel && Math.abs(o.pt.x - pt.x) < 70 && Math.abs(o.pt.y - pt.y) < 40);
+      if (g) g.lugares.push(x); else grupos.push({ pt, lugares: [x] });
+    }
+    // Cajas ocupadas [izquierda, arriba, derecha, abajo]: primero todas las marcas, luego los nombres que quepan.
+    const cajas = grupos.map(({ pt }) => [pt.x - 36, pt.y - 16, pt.x + 36, pt.y + 16]);
+    grupos.forEach(({ pt, lugares }, i) => {
+      const { r, mejor } = lugares[0], n = lugares.length, sel = r.id === restSel;
+      const ancho = Math.min(130, r.nombre.length * 6.6) / 2 + 3, alto = (r.nombre.length * 6.6 > 130 ? 28 : 15) + (n > 1 ? 14 : 0);
+      const caja = [pt.x - ancho, pt.y + 17, pt.x + ancho, pt.y + 19 + alto];
+      const cabe = sel || !cajas.some((c, j) => j !== i && c[0] < caja[2] && c[2] > caja[0] && c[1] < caja[3] && c[3] > caja[1]);
+      if (cabe) cajas.push(caja);
+      const abierto = lugares.some(x => estado(x.r).abierto);
+      const cuerpo = n > 1 ? `${ico('cubiertos')}${n}` : `${plato()}${mejor.stats.total ? uno(mejor.stats.prom) : 'Nuevo'}`;
+      const nombre = cabe ? `<span class="marca-n">${esc(r.nombre)}${n > 1 ? `<small>+${n - 1} más</small>` : ''}</span>` : '';
+      const html = `<span class="marca ${sel ? 'sel' : ''} ${abierto ? '' : 'cerrado'} ${animar ? 'entra' : ''}" style="--i:${i}">${cuerpo}</span>${nombre}`;
+      const titulo = n > 1 ? `${n} lugares: ${lugares.map(x => x.r.nombre).join(', ')}` : r.nombre;
+      L.marker([r.lat, r.lng], { icon: L.divIcon({ className: '', html, iconSize: null }), keyboard: true, title: titulo, zIndexOffset: sel ? 1000 : 0 })
+        .on('click', e => {
+          L.DomEvent.stopPropagation(e); vibrar();
+          if (n > 1 && mapa.getZoom() < mapa.getMaxZoom()) {
+            const limites = L.latLngBounds(lugares.map(x => [x.r.lat, x.r.lng]));
+            mapa.setView(limites.getCenter(), Math.max(mapa.getZoom() + 1, Math.min(16, mapa.getBoundsZoom(limites, false, L.point(80, 200)))));
+            return;
+          }
+          restSel = r.id; pintarResultados(); mapa.panTo([r.lat, r.lng], { animate: true });
+        }).addTo(capaMarcas);
+    });
+    AntokiMapa.esquivar(mapa, cajas);
+  }
+
   function pintarResultados() {
     const cont = $('#resultados'); if (!cont) return;
     const b = S.buscar, lista = resultados();
@@ -574,23 +612,18 @@
       AntokiMapa.poner(mapa, oscuro()).catch(() => toast('No se pudieron cargar las calles. Revisa tu conexión', '🗺️'));
       if (S.ubic) L.circleMarker([S.ubic.lat, S.ubic.lng], { radius: 8, color: '#fff', weight: 3, fillColor: '#2f7cf6', fillOpacity: 1 }).addTo(mapa);
       capaMarcas = L.layerGroup().addTo(mapa);
+      mapa.on('zoomend', () => pintarMarcas());
       mapa.on('click', () => { if (restSel) { restSel = null; pintarResultados(); } });
     }
-    capaMarcas.clearLayers();
-    const puntos = []; let i = 0;
-    for (const [rid, ps] of porRest) {
-      const r = S.rest[rid], mejor = ps[0], sel = restSel === rid;
-      const icon = L.divIcon({ className: '', html: `<span class="marca ${sel ? 'sel' : ''} ${estado(r).abierto ? '' : 'cerrado'}" style="--i:${nuevo || pintarResultados.ajustar ? i++ : 0}">${plato()}${mejor.stats.total ? uno(mejor.stats.prom) : 'Nuevo'}</span>`, iconSize: null });
-      const mk = L.marker([r.lat, r.lng], { icon, keyboard: true, title: r.nombre, zIndexOffset: sel ? 1000 : 0 }).addTo(capaMarcas);
-      mk.on('click', (e) => { L.DomEvent.stopPropagation(e); restSel = rid; vibrar(); pintarResultados(); mapa.panTo([r.lat, r.lng], { animate: true }); });
-      puntos.push([r.lat, r.lng]);
-    }
+    const puntos = [...porRest.keys()].map(id => [S.rest[id].lat, S.rest[id].lng]), animar = nuevo || pintarResultados.ajustar;
+    enMapa = [...porRest].map(([id, ps]) => ({ r: S.rest[id], mejor: ps[0] }));
     mapa.invalidateSize();
     if (!restSel && puntos.length && pintarResultados.ajustar) {
       if (nFiltros() || b.q) mapa.fitBounds(puntos, { paddingTopLeft: [40, 170], paddingBottomRight: [40, 150], maxZoom: 16 });
       else { const c = S.ubic && km(S.ubic, ciudad()) < 30 ? S.ubic : ciudad(); mapa.setView([c.lat, c.lng], 14); }
     }
     pintarResultados.ajustar = false;
+    pintarMarcas(animar);
     setTimeout(() => mapa && mapa.invalidateSize(), 60);
     const pie = $('#mapaPie');
     if (restSel && porRest.has(restSel)) {
