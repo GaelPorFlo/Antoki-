@@ -1,26 +1,31 @@
 # Antoki
 
-Página informativa de Antoki para restaurantes: qué es la app, cómo funciona y cómo registrarse.
+Página principal de Antoki: qué es la app, botón para probar la demo y registro para restaurantes. La app vive en `app/`.
 Sitio estático (HTML, CSS y JavaScript sin compilar), instalable como PWA, siguiendo el flujo de Xzen Studio (GitHub → rama main → hosting).
 
 ## Página informativa (raíz del repo)
 
-**Qué hace:** presenta Antoki con secciones de pantalla completa animadas al hacer scroll, pantallas preliminares de la app y botones que llevan al formulario de registro de restaurantes (Google Forms).
+**Qué hace:** presenta Antoki explicada para restaurantes y para quien busca qué comer: un plato se abre como teléfono y al bajar señala cada parte de la página de un restaurante; después vienen los pasos de registro, las pantallas para comensales y las preguntas frecuentes. Tiene botones a la demo (`app/`) y al formulario de registro de restaurantes (Google Forms).
 
 ```
 index.html             página principal
 aviso-de-privacidad.html  aviso de privacidad
 css/app.css            estilos y animaciones de la marca
-js/app.js              animaciones de scroll, pasos de la app y galería
+js/app.js              animaciones de scroll, transformación del plato y textos
 sw.js                  caché de la PWA
 manifest.webmanifest   nombre e íconos
-img/                   logo, íconos y pantallas preliminares (img/ui/)
+img/                   logo, íconos y capturas de la app (img/app/)
+fuentes/               Gabarito
 ```
 
 - **Prefijo de tablas:** `antoki_` (reservado; esta página aún no usa Supabase).
 - **Funciones / Edge Functions:** ninguna por ahora.
 - **Cuentas de prueba:** no aplica.
-- Las pantallas en `img/ui/` son diseños preliminares, no la versión final.
+- Las capturas en `img/app/` son de la demo, con restaurantes y reseñas ficticios. Si cambia el diseño de la app, hay que volver a tomarlas.
+
+## App (carpeta app/)
+
+La app de reseñas (modo demo o conectada a Supabase) se abre en `/app/`. Ver `app/README.md` y `app/PASOS-SUPABASE.md`.
 
 ## Publicar
 

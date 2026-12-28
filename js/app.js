@@ -1,110 +1,81 @@
-// Antoki · animaciones de scroll de la página informativa (sin Supabase por ahora)
+// Antoki · página principal: el plato se abre como teléfono y señala cada parte de la app
 {
-  const $ = (s, r = document) => r.querySelector(s);
-  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const suave = v => { v = lim(v); return v * v * (3 - 2 * v); };
+  const mezcla = (a, b, t) => a + (b - a) * t;
 
-  // Pasos de la historia: pantalla preliminar + texto
-  const steps = [
-    { img: '3A-momento-bienvenida', t: 'Encuentra el mejor platillo de tu ciudad.', d: 'No el mejor restaurante en general: el mejor taco, la mejor birria, el mejor café. Calificado por gente como tú.' },
-    { img: '2A-platillo-inicio', t: 'Rankings por platillo, cada semana.', d: 'Los platillos mejor calificados suben solos. Un gran platillo puede poner en el mapa a un lugar pequeño.' },
-    { img: '2B-platillo-resenas', t: 'Reseñas que sí ayudan a decidir.', d: 'Sabor, precio, porción y atención, con un resumen claro. La comunidad marca las opiniones útiles y reporta las falsas.' },
-    { img: '2C-platillo-resenar', t: 'Calificar toma segundos.', d: 'En lugar de estrellas, platitos sonrientes. Tres pasos y listo, sin formularios eternos.' },
-    { img: '3C-momento-restaurante', t: 'Tu restaurante, con lo que hay que pedir.', d: 'Tu perfil muestra tus platillos estrella, ordenados por lo que dice la gente.' }
-  ];
-  const src = n => `img/ui/${n}.webp`;
-  $('#steps').innerHTML = steps.map((s, i) => `
-    <div class="step${i ? '' : ' on'}" data-i="${i}">
-      <span class="num">${i + 1} de ${steps.length}</span>
-      <h3>${s.t}</h3>
-      <p>${s.d}</p>
-      <div class="phone"><img src="${src(s.img)}" alt="" loading="lazy" width="600" height="1298"></div>
-    </div>`).join('');
-  $('#storyPhone').innerHTML = steps.map((s, i) =>
-    `<img src="${src(s.img)}" alt="" width="600" height="1298"${i ? ' loading="lazy"' : ' class="on"'}>`).join('');
+  const viaje = $('#inicio'), escena = $('#escena'), pieza = $('#pieza'), foco = $('#foco'), rollo = $('#rollo'), cara = $('#cara');
+  const textos = $$('#textos article'), pantallas = $$('.pant');
+  // Qué señalar en cada paso: pantalla y recuadro [x, y, ancho, alto] sobre una captura de 390 x 844
+  const FOCOS = [null, [0, 8, 280, 374, 182], [0, 10, 463, 370, 104], [0, 13, 570, 125, 90], [1, 8, 104, 374, 360]];
+  const ULTIMO = textos.length - 1;
+  let tel, plato, yPortada, altoPant, visible, meta = 0, ahora = 0, andando = false, abre = quieto ? 1 : 0, paso = -1;
 
-  // Galería: otras direcciones en exploración
-  const gal = [
-    ['1A-buscador-inicio', 'Buscador primero', '¿Qué se te antoja hoy?'],
-    ['1B-buscador-resultados', 'Resultados', 'La mejor birria de la ciudad'],
-    ['3B-momento-inicio', 'Por momento del día', 'Desayuno, comida o cena'],
-    ['1C-buscador-ciudad', 'Elige tu ciudad', 'Pensada para todo México'],
-    ['2B-platillo-resenas', 'Página del platillo', 'Calificación por aspecto']
-  ];
-  $('#track').innerHTML = gal.map(([f, t, d]) => `
-    <div class="slide"><figure>
-      <div class="phone"><span class="badge">Preliminar</span><img src="${src(f)}" alt="Pantalla preliminar: ${t}" loading="lazy" width="600" height="1298"></div>
-      <figcaption><b>${t}</b>${d}</figcaption>
-    </figure></div>`).join('');
-  const track = $('#track');
-  const slideBy = dir => {
-    const w = track.querySelector('.slide').getBoundingClientRect().width + 24;
-    track.scrollBy({ left: dir * w, behavior: reduce ? 'auto' : 'smooth' });
+  const medir = () => {
+    const W = innerWidth, H = escena.offsetHeight, chico = W <= 800;
+    const w = chico ? Math.min(300, W * 0.74) : Math.min(350, (H - 110) * 0.462, W * 0.34), h = w * 844 / 390;
+    const arriba = chico ? Math.max(...textos.slice(1).map(a => a.offsetHeight)) + 86 + 26 : 0;
+    tel = { x: chico ? W / 2 : Math.min(W * 0.73, W / 2 + 330), y: chico ? arriba + h / 2 : H / 2 + 26, w, h };
+    yPortada = chico ? Math.max(tel.y, textos[0].offsetHeight + 86 + 30 + h / 2) : tel.y;
+    const d = chico ? w : Math.min(H * 0.6, W * 0.34);
+    plato = { x: tel.x, y: chico ? yPortada - h / 2 + d / 2 : tel.y, w: d, h: d };
+    altoPant = w * 0.94 * 844 / 390;
+    visible = chico ? H - arriba - 14 : Infinity;
+    pieza.style.setProperty('--w', w * 0.94 + 'px');
   };
-  $('#galPrev').addEventListener('click', () => slideBy(-1));
-  $('#galNext').addEventListener('click', () => slideBy(1));
-  track.addEventListener('keydown', e => {
-    if (e.key === 'ArrowRight') { e.preventDefault(); slideBy(1); }
-    if (e.key === 'ArrowLeft') { e.preventDefault(); slideBy(-1); }
-  });
 
-  // Frase: separar en palabras
-  const wordsEl = $('#words');
-  const hl = ['antojo.', 'mejor'];
-  wordsEl.innerHTML = wordsEl.textContent.trim().split(/\s+/)
-    .map(w => `<span${hl.includes(w) ? ' class="hl"' : ''}>${w}</span> `).join('');
-  const words = $$('span', wordsEl);
-
-  // Aparición al entrar en pantalla
-  const revealObs = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) { e.target.classList.add('in'); revealObs.unobserve(e.target); }
-  }), { rootMargin: '0px 0px -12% 0px', threshold: 0.12 });
-  $$('.reveal').forEach(el => revealObs.observe(el));
-
-  // Paso activo de la historia
-  const stepEls = $$('.step');
-  const phoneImgs = $$('#storyPhone img');
-  const stepObs = new IntersectionObserver(es => es.forEach(e => {
-    if (!e.isIntersecting) return;
-    const i = +e.target.dataset.i;
-    stepEls.forEach((s, j) => s.classList.toggle('on', j === i));
-    phoneImgs.forEach((im, j) => im.classList.toggle('on', j === i));
-  }), { rootMargin: '-45% 0px -45% 0px' });
-  stepEls.forEach(s => stepObs.observe(s));
-
-  // Progreso de scroll (--p) en secciones .scrub
-  const scrubs = $$('.scrub');
-  const nav = $('#nav');
-  const clamp = v => Math.min(1, Math.max(0, v));
-  let ticking = false;
-  // El teléfono de la portada arranca justo debajo del texto, sin taparlo
-  const heroTxt = $('.hero-txt'), heroPhone = $('.hero-phone');
-  const placePhone = () => {
-    const vh = innerHeight, ph = heroPhone.offsetHeight;
-    const txtBottom = heroTxt.offsetTop + heroTxt.offsetHeight;
-    const top = Math.max(txtBottom + 40, vh * 0.6);
-    heroPhone.style.setProperty('--off', Math.max(0, top - (vh - ph)) + 'px');
-  };
-  const update = () => {
-    ticking = false;
-    const vh = innerHeight;
-    nav.classList.toggle('solid', scrollY > 20);
-    if (reduce) return;
-    for (const el of scrubs) {
-      const r = el.getBoundingClientRect();
-      let p;
-      if (el.id === 'futuro') p = clamp((vh * 0.75 - r.top) / (r.height * 0.7));
-      else p = clamp(-r.top / Math.max(1, r.height - vh));
-      el.style.setProperty('--p', p.toFixed(4));
-      if (el.classList.contains('statement')) {
-        const lit = Math.round(clamp(p * 1.25) * words.length);
-        words.forEach((w, i) => w.classList.toggle('on', i < lit));
-      }
+  const pintar = () => {
+    const t = suave(abre), s = pieza.style;
+    const w = mezcla(plato.w, tel.w, t), h = mezcla(plato.h, tel.h, t), borde = w * mezcla(0.183, 0.03, t);
+    // En pantallas bajitas la app se desliza dentro del teléfono para que se vea lo que se señala
+    const f = q => { const r = FOCOS[q]; return r && visible < tel.h ? Math.max(0, (r[2] + r[4] + 20) / 844 * tel.h - visible) : 0; };
+    const a = Math.floor(ahora), b = Math.min(ULTIMO, a + 1);
+    const y = mezcla(yPortada, tel.y, suave(ahora));
+    rollo.style.transform = `translateY(${-mezcla(f(a), f(b), suave((ahora - a - 0.2) / 0.6))}px)`;
+    s.width = w + 'px'; s.height = h + 'px';
+    s.transform = `translate3d(${mezcla(plato.x, tel.x, t) - w / 2}px,${mezcla(plato.y, y, t) - h / 2}px,0)`;
+    s.borderRadius = mezcla(w / 2, w * 0.15, t) + 'px';
+    s.setProperty('--borde', borde + 'px'); s.setProperty('--t', t.toFixed(3)); s.setProperty('--cara', w - borde * 2 + 'px');
+    pantallas[0].style.visibility = t > 0.12 ? '' : 'hidden';
+    cara.style.opacity = 1 - lim((t - 0.1) / 0.35);
+    const n = Math.round(ahora);
+    if (n !== paso) {
+      paso = n;
+      textos.forEach((x, i) => { x.classList.toggle('on', i === n); x.inert = i !== n; });
+      const r = FOCOS[n];
+      pantallas.forEach((x, i) => x.classList.toggle('on', i === (r ? r[0] : 0)));
+      foco.classList.toggle('on', !!r);
+      if (r) { const k = altoPant / 844; foco.style.left = r[1] * k + 'px'; foco.style.top = r[2] * k + 'px'; foco.style.width = r[3] * k + 'px'; foco.style.height = r[4] * k + 'px'; }
     }
   };
-  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
-  addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', () => { placePhone(); onScroll(); });
-  if (!reduce) { placePhone(); document.fonts?.ready.then(placePhone); }
-  update();
+
+  // Sigue al scroll con un poco de inercia para que se sienta suave
+  const cuadro = () => {
+    ahora += (meta - ahora) * 0.16;
+    if (Math.abs(meta - ahora) < 0.001) { ahora = meta; andando = false; }
+    pintar();
+    if (andando) requestAnimationFrame(cuadro);
+  };
+  const leer = () => {
+    meta = lim((scrollY - viaje.offsetTop) / (viaje.offsetHeight - innerHeight)) * (ULTIMO + 0.4);
+    meta = Math.min(meta, ULTIMO);
+    if (quieto) { ahora = meta = Math.round(meta); pintar(); return; }
+    if (!andando) { andando = true; requestAnimationFrame(cuadro); }
+  };
+  const iniciar = () => { medir(); paso = -1; leer(); pintar(); };
+  addEventListener('scroll', leer, { passive: true });
+  addEventListener('resize', iniciar);
+  iniciar();
+  document.fonts?.ready.then(iniciar);
+
+  // Al cargar, el plato sonríe y se abre como teléfono
+  if (!quieto) {
+    const t0 = performance.now() + 900;
+    const abrir = t => { abre = lim((t - t0) / 1100); pintar(); if (abre < 1) requestAnimationFrame(abrir); };
+    requestAnimationFrame(abrir);
+  }
+
+  if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
