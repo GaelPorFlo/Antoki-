@@ -1,9 +1,9 @@
 // Antoki app · caché para que abra rápido y funcione sin señal.
-// En cada cambio: sube la versión aquí (antoki-app-v5) y el ?v= en index.html.
-const CACHE = 'antoki-app-v5';
+// En cada cambio: sube la versión aquí (antoki-app-v6) y el ?v= en index.html.
+const CACHE = 'antoki-app-v6';
 const ARCHIVOS = [
-  './', 'index.html', 'css/app.css?v=5', 'js/tema.js?v=5', 'js/config.js?v=5', 'js/datos-demo.js?v=5', 'js/mapa-base.js?v=5', 'js/api.js?v=5', 'js/app.js?v=5',
-  'vendor/supabase.js?v=5', 'vendor/leaflet/leaflet.js?v=5', 'vendor/leaflet/leaflet.css',
+  './', 'index.html', 'css/app.css?v=6', 'js/tema.js?v=6', 'js/config.js?v=6', 'js/datos-demo.js?v=6', 'js/mapa-base.js?v=6', 'js/api.js?v=6', 'js/app.js?v=6',
+  'vendor/supabase.js?v=6', 'vendor/leaflet/leaflet.js?v=6', 'vendor/leaflet/leaflet.css',
   'fuentes/gabarito.woff2', 'fuentes/inter.woff2', 'img/logo.svg', 'manifest.webmanifest'
 ];
 self.addEventListener('install', e => {

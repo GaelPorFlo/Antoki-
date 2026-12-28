@@ -23,10 +23,10 @@ CAJA = (-101.30, 19.62, -101.09, 19.78)  # oeste, sur, este, norte
 SALIDA = 'datos/mapa-morelia.json'
 ESCALA = 1e5  # 1 unidad = 0.00001 grados, cerca de 1 metro
 
-# Nivel de calle: 0 avenida principal, 1 avenida, 2 calle conectora, 3 calle chica
-NIVEL = {'motorway': 0, 'trunk': 0, 'primary': 0, 'secondary': 1, 'tertiary': 2,
-         'residential': 3, 'living_street': 3, 'unclassified': 3, 'pedestrian': 3}
-SIMPLIFICA = [3e-5, 3e-5, 4e-5, 5e-5]
+# Nivel de calle: 0 vía rápida o carretera, 1 avenida principal, 2 avenida, 3 calle conectora, 4 calle chica
+NIVEL = {'motorway': 0, 'trunk': 0, 'primary': 1, 'secondary': 2, 'tertiary': 3,
+         'residential': 4, 'living_street': 4, 'unclassified': 4, 'pedestrian': 4}
+SIMPLIFICA = [3e-5, 3e-5, 3e-5, 4e-5, 5e-5]
 # Nombre en los datos -> cómo se escribe en el mapa, y desde qué acercamiento se ve
 COLONIAS = {
     'Centro Histórico': ('Centro', 12), 'Chapultepec Norte': ('Chapultepec Norte', 14), 'Chapultepec Sur': ('Chapultepec Sur', 14),
@@ -39,6 +39,7 @@ COLONIAS = {
     'Ciudad Industrial': ('Ciudad Industrial', 13), 'Molino de Parras': ('Molino de Parras', 15),
 }
 PARQUES = {'Bosque Cuauhtémoc': ('Bosque Cuauhtémoc', 14), 'Parque Zoológico Benito Juárez': ('Zoológico', 14)}
+OMITE = ('Ampliación', 'Rincón', 'Rinconada', 'Fraccionamiento', 'Coto', 'Privada', 'Residencial')
 ABREVIA = [('Avenida ', 'Av. '), ('Calzada ', 'Calz. '), ('Boulevard ', 'Blvd. '), ('Francisco I. ', ''), ('Francisco I ', ''),
            ('Circuito Periférico Paseo de la República', 'Periférico'), ('Periférico Independencia', 'Periférico'),
            ('Periférico Revolución', 'Periférico'), ('Periférico Oriente', 'Periférico'),
@@ -121,7 +122,7 @@ def main():
             continue
         geom, nivel = geom.intersection(caja), NIVEL[clase]
         calles[nivel] += lineas(geom)
-        if nivel <= 1 and nombre and nombre.startswith(('Av', 'Per', 'Circuito Per', 'Calz', 'Boul')):
+        if nivel <= 2 and nombre and nombre.startswith(('Av', 'Per', 'Circuito Per', 'Calz', 'Boul')):
             avenidas[nombre_corto(nombre)] += lineas(geom)
 
     rios, agua = [], []
@@ -139,19 +140,23 @@ def main():
         if nombre in PARQUES:
             etiquetas.append([*PARQUES[nombre], 'parque', *codificar(geom.representative_point().coords)])
 
-    vistas = set()
+    vistas, otras = set(), {}
     for geom, nombre, subtipo, clase in leer('divisions', 'division'):
         for clave, (texto, zoom) in COLONIAS.items():
             if nombre and nombre.lower() == clave.lower() and clave not in vistas and geom.within(caja):
                 vistas.add(clave)
                 etiquetas.append([texto, zoom, 'colonia', *codificar([geom.coords[0]])])
+        # Las demás colonias solo se ven de cerca, y la app muestra las que quepan.
+        if nombre and subtipo == 'neighborhood' and nombre.lower() not in {c.lower() for c in COLONIAS} and len(nombre) <= 22 and not nombre.startswith(OMITE) and geom.within(caja):
+            otras.setdefault(nombre, [nombre, 16, 'colonia', *codificar([geom.coords[0]])])
+    etiquetas += otras.values()
     print('Colonias sin encontrar:', sorted(set(COLONIAS) - vistas))
 
     largo = {n: sum(l.length for l in g) for n, g in avenidas.items()}
     datos = {
         'origen': [CAJA[0], CAJA[1]], 'escala': ESCALA, 'caja': CAJA,
         'fuente': f'Overture Maps {VERSION} (OpenStreetMap, TomTom), ODbL',
-        'calles': [unir(calles[n], SIMPLIFICA[n]) for n in range(4)],
+        'calles': [unir(calles[n], SIMPLIFICA[n]) for n in range(5)],
         'rios': unir(rios, 4e-5) if rios else [],
         'agua': [codificar(p.simplify(4e-5).exterior.coords) for p in poligonos(unary_union(agua))],
         'parques': [codificar(p.simplify(5e-5).exterior.coords) for p in poligonos(unary_union(parques))],

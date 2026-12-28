@@ -3,14 +3,15 @@
 // No depende de ningún servicio de mapas: los datos viven en este mismo sitio.
 (function () {
   'use strict';
+  // Colores de calles por nivel: vía rápida, avenida principal, avenida, calle conectora, calle chica.
   const COLORES = {
-    claro: { suelo: '#f5f0ea', parque: '#dcebd0', agua: '#cbe1f1', calles: ['#ffe3a6', '#ffffff', '#ffffff', '#fdfbf9'], texto: '#8d7b70', halo: '#ffffff' },
-    oscuro: { suelo: '#1a1512', parque: '#1c291b', agua: '#182a3a', calles: ['#574630', '#3a3029', '#312923', '#28211c'], texto: '#a08f83', halo: '#1a1512' }
+    claro: { suelo: '#eceef4', parque: '#bfe3c4', agua: '#b7d8fb', calles: ['#a9b5da', '#ffffff', '#ffffff', '#ffffff', '#fbfcfe'], texto: '#77809c', halo: '#ffffff' },
+    oscuro: { suelo: '#16171c', parque: '#1b2f22', agua: '#1a3049', calles: ['#4a5680', '#3d414d', '#353842', '#2d3038', '#25272e'], texto: '#959cb3', halo: '#16171c' }
   };
   // Grosor en pixeles por acercamiento (12 a 17) y nivel de calle; 0 = no se dibuja.
   const GROSOR = {
-    12: [2.6, 1.4, 0, 0], 13: [3.6, 2.2, 0, 0], 14: [5, 3.6, 1.8, 0],
-    15: [7.5, 5.5, 3.6, 1.8], 16: [11, 8.5, 6.5, 4], 17: [16, 13, 11, 8]
+    12: [2.6, 2.2, 1.4, .8, 0], 13: [3, 2.8, 2.2, 1.3, .5], 14: [4.2, 4.2, 3.6, 2.2, 1.1],
+    15: [7.5, 7, 5.5, 3.6, 1.9], 16: [11, 10.5, 8.5, 6, 3.6], 17: [16, 15, 13, 10, 7]
   };
   const ZOOM_MIN = 12, ZOOM_MAX = 17;
 
@@ -20,7 +21,7 @@
 
   let promesa = null;
   function cargar() {
-    promesa = promesa || fetch('datos/mapa-morelia.json?v=5').then(r => { if (!r.ok) throw new Error('mapa ' + r.status); return r.json(); }).then(preparar);
+    promesa = promesa || fetch('datos/mapa-morelia.json?v=6').then(r => { if (!r.ok) throw new Error('mapa ' + r.status); return r.json(); }).then(preparar);
     promesa.catch(() => { promesa = null; });
     return promesa;
   }
@@ -49,7 +50,7 @@
   function rotulos(d, z, ctx) {
     if (d.rotulos[z]) return d.rotulos[z];
     const esc = 256 * 2 ** z, puestos = [];
-    const colonias = d.etiquetas.filter(e => z >= e.zoom).map(e => [mx(e.punto[1]) * esc, my(e.punto[0]) * esc]);
+    const colonias = d.etiquetas.filter(e => z >= e.zoom && e.zoom < 16).map(e => [mx(e.punto[1]) * esc, my(e.punto[0]) * esc]);
     for (const av of d.avenidas) {
       const ancho = ctx.measureText(av.nombre).width + 16;
       for (const { p } of av.lineas) {
@@ -92,7 +93,7 @@
     ctx.fillStyle = c.parque; trazo(d.parques); ctx.fill();
     ctx.fillStyle = c.agua; trazo(d.agua); ctx.fill();
     ctx.strokeStyle = c.agua; ctx.lineWidth = Math.max(2, (z - 11) * 1.6); trazo(d.rios); ctx.stroke();
-    for (let n = 3; n >= 0; n--) {
+    for (let n = 4; n >= 0; n--) {
       const w = GROSOR[z][n]; if (!w) continue;
       ctx.strokeStyle = c.calles[n]; ctx.lineWidth = w; trazo(d.calles[n]); ctx.stroke();
     }
@@ -128,14 +129,24 @@
     const etiquetar = () => {
       textos.clearLayers();
       const z = mapa.getZoom();
+      const puestas = [], ocupadas = mapa.antokiCajas || [];
       for (const e of d.etiquetas) {
         if (z < e.zoom) continue;
+        const pt = mapa.project(e.punto, z), ancho = Math.min(65, e.texto.length * 4.6);
+        if (e.zoom === 16 && puestas.some(q => Math.abs(q.x - pt.x) < 190 && Math.abs(q.y - pt.y) < 120)) continue;
+        // Si un restaurante la tapa, la sube o baja un poco; si aun así no cabe, no se pone.
+        const libre = [0, -30, 30, -52, 52].find(dy => !ocupadas.some(c => c[0] < pt.x + ancho && c[2] > pt.x - ancho && c[1] < pt.y + dy + 9 && c[3] > pt.y + dy - 9));
+        if (libre === undefined) continue;
+        puestas.push(pt);
         const s = document.createElement('span'); s.className = 'colonia-txt ' + e.tipo; s.textContent = e.texto;
-        L.marker(e.punto, { interactive: false, keyboard: false, zIndexOffset: -2000, icon: L.divIcon({ className: '', html: s, iconSize: null }) }).addTo(textos);
+        L.marker(mapa.unproject([pt.x, pt.y + libre], z), { interactive: false, keyboard: false, zIndexOffset: -2000, icon: L.divIcon({ className: '', html: s, iconSize: null }) }).addTo(textos);
       }
     };
-    mapa.on('zoomend', etiquetar); etiquetar();
+    mapa.on('antoki:marcas', etiquetar); etiquetar();
   }
 
-  window.AntokiMapa = { poner, ZOOM_MIN, ZOOM_MAX };
+  // La app avisa qué zonas ocupan los restaurantes (en pixeles del acercamiento actual) para no encimar nombres.
+  function esquivar(mapa, cajas) { mapa.antokiCajas = cajas; mapa.fire('antoki:marcas'); }
+
+  window.AntokiMapa = { poner, esquivar, ZOOM_MIN, ZOOM_MAX };
 })();
