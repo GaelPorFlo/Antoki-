@@ -537,31 +537,6 @@
   }
 
   let mapa = null, capaMarcas = null, restSel = null;
-  function dibujarMorelia() {
-    const M = window.ANTOKI_MAPA_MORELIA, m = $('#mapa');
-    if (!M || !mapa || !m || m.dataset.ilustrado) return;
-    m.dataset.ilustrado = '1';
-    const os = oscuro();
-    const capa = L.layerGroup().addTo(mapa);
-    M.parques.forEach(x => L.polygon(x.puntos, { stroke: false, fillColor: os ? '#1c2a1b' : '#d9efcf', fillOpacity: 1, interactive: false }).addTo(capa));
-    const finas = [], centro = [];
-    for (let la = 19.664; la <= 19.724; la += 0.0036) finas.push([[la, -101.228], [la, -101.146]]);
-    for (let lo = -101.228; lo <= -101.146; lo += 0.0036) finas.push([[19.664, lo], [19.724, lo]]);
-    for (let la = 19.6975; la <= 19.7075; la += 0.0012) centro.push([[la, -101.2010], [la, -101.1840]]);
-    for (let lo = -101.2010; lo <= -101.1840; lo += 0.0013) centro.push([[19.6975, lo], [19.7075, lo]]);
-    L.polyline(finas, { color: os ? '#221b17' : '#ece4da', weight: 2, interactive: false }).addTo(capa);
-    L.polyline(centro, { color: os ? '#2a221d' : '#ffffff', weight: 3, interactive: false }).addTo(capa);
-    L.polyline(M.rio, { color: os ? '#17283a' : '#cde3f5', weight: 7, interactive: false, className: 'mapa-calle' }).addTo(capa);
-    M.calles.filter(c => !c.g).forEach(c => L.polyline(c.p, { color: os ? '#33291f' : '#ffffff', weight: 5, interactive: false, className: 'mapa-calle' }).addTo(capa));
-    M.calles.filter(c => c.g).forEach(c => {
-      L.polyline(c.p, { color: os ? '#241b15' : '#e8d8c4', weight: 11, interactive: false, className: 'mapa-calle' }).addTo(capa);
-      L.polyline(c.p, { color: os ? '#43362b' : '#fff7ea', weight: 8, interactive: false, className: 'mapa-calle' }).addTo(capa);
-    });
-    M.etiquetas.forEach(e => L.marker(e.p, { interactive: false, keyboard: false, zIndexOffset: -1000, icon: L.divIcon({ className: '', html: `<span class="colonia-txt ${e.tipo || ''}">${esc(e.t)}</span>`, iconSize: null }) }).addTo(capa));
-    S.mapaIlustrado = true;
-    const pie = $('#mapaPie'); if (pie && !pie.querySelector('.nota-mapa')) pie.insertAdjacentHTML('afterbegin', '<span class="nota-mapa">Mapa ilustrado aproximado</span>');
-  }
-
   function pintarResultados() {
     const cont = $('#resultados'); if (!cont) return;
     const b = S.buscar, lista = resultados();
@@ -595,9 +570,8 @@
     if (!mapa) {
       nuevo = true;
       const centro = S.ubic && km(S.ubic, ciudad()) < 30 ? S.ubic : ciudad();
-      mapa = L.map('mapa', { zoomControl: false, attributionControl: true }).setView([centro.lat, centro.lng], 14);
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' })
-        .once('tileerror', () => dibujarMorelia()).addTo(mapa);
+      mapa = L.map('mapa', { zoomControl: false, attributionControl: true, minZoom: AntokiMapa.ZOOM_MIN, maxZoom: AntokiMapa.ZOOM_MAX, maxBoundsViscosity: .8 }).setView([centro.lat, centro.lng], 14);
+      AntokiMapa.poner(mapa, oscuro()).catch(() => toast('No se pudieron cargar las calles. Revisa tu conexión', '🗺️'));
       if (S.ubic) L.circleMarker([S.ubic.lat, S.ubic.lng], { radius: 8, color: '#fff', weight: 3, fillColor: '#2f7cf6', fillOpacity: 1 }).addTo(mapa);
       capaMarcas = L.layerGroup().addTo(mapa);
       mapa.on('click', () => { if (restSel) { restSel = null; pintarResultados(); } });
@@ -618,17 +592,17 @@
     }
     pintarResultados.ajustar = false;
     setTimeout(() => mapa && mapa.invalidateSize(), 60);
-    const pie = $('#mapaPie'), nota = S.mapaIlustrado ? '<span class="nota-mapa">Mapa ilustrado aproximado</span>' : '';
+    const pie = $('#mapaPie');
     if (restSel && porRest.has(restSel)) {
       const r = S.rest[restSel], est = estado(r), k = dist(r);
       const pedidos = r.platillos.slice().sort((a, b) => b.stats.total - a.stats.total).slice(0, 3);
-      pie.innerHTML = `${nota}<div class="mapa-carta">
+      pie.innerHTML = `<div class="mapa-carta">
         <div class="mc-top"><span class="tile t-${r.color}" aria-hidden="true">${r.emoji}</span><div style="min-width:0"><b>${esc(r.nombre)}</b><small><i class="punto ${est.abierto ? 'si' : ''}"></i>${k != null ? distTxt(k) + ' · ' : ''}${esc(est.txt)}</small></div>${califMini(r.stats)}</div>
         <ol class="mc-menu">${pedidos.map((p, i) => `<li><a href="#/p/${esc(p.id)}"><span class="pos ${i === 0 ? 'oro' : ''}">${i + 1}</span><span>${esc(p.nombre)}</span>${califMini(p.stats)}<span class="precio">${dinero(p.precio)}</span></a></li>`).join('')}</ol>
         <div class="mc-botones"><a class="boton oscuro" href="#/r/${esc(r.id)}">Ver restaurante</a>${botonGuardar('r:' + r.id)}<button class="redondo" data-accion="cerrar-carta" aria-label="Cerrar">${ico('cerrar')}</button></div>
       </div>`;
     } else {
-      pie.innerHTML = `${nota}<span class="mapa-pista">${porRest.size ? `${plural(porRest.size, 'lugar', 'lugares')} <small>· toca uno para ver qué pedir</small>` : 'Ningún lugar con estos filtros'}</span>`;
+      pie.innerHTML = `<span class="mapa-pista">${porRest.size ? `${plural(porRest.size, 'lugar', 'lugares')} <small>· toca uno para ver qué pedir</small>` : 'Ningún lugar con estos filtros'}</span>`;
     }
   }
 

@@ -398,21 +398,20 @@ body.sin-barra .barra { transform: translateY(calc(100% + 40px)); opacity: 0; po
 .buscar.con-mapa #resultados { position: absolute; inset: 0; z-index: 1; }
 .mapa { position: absolute; inset: 0; z-index: 0; background: var(--sup-2); }
 .sin-mapa { padding: 220px 30px; text-align: center; color: var(--tenue); }
-[data-tema="oscuro"] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6); }
-.leaflet-container { font: inherit; background: var(--sup-2); }
+.leaflet-container { --mapa: #f5f0ea; font: inherit; background: var(--mapa); }
+[data-tema="oscuro"] .leaflet-container { --mapa: #1a1512; }
 .leaflet-control-attribution { font-size: 10px; background: color-mix(in srgb, var(--fondo) 80%, transparent) !important; color: var(--tenue); border-radius: 8px 0 0 0; }
 .leaflet-control-attribution a { color: var(--tenue); }
-.leaflet-bottom { bottom: calc(var(--barra-esp) - 8px); }
+.leaflet-bottom { bottom: calc(var(--barra-esp) - 6px); }
 .marca { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px 4px 5px; border-radius: 999px; background: var(--sup); color: var(--tinta); font: 750 13.5px Inter, sans-serif; white-space: nowrap; box-shadow: 0 6px 16px -4px rgba(30, 20, 16, .35); transform: translate(-50%, -50%); transition: transform .35s var(--resorte), background-color .2s; animation: marca-entra .45s var(--resorte) both; animation-delay: calc(var(--i, 0) * 25ms); }
 @keyframes marca-entra { from { opacity: 0; transform: translate(-50%, -20%) scale(.4); } }
 .marca .plato { width: 18px; height: 18px; }
+[data-tema="oscuro"] .marca { background: var(--sup-3); }
 .marca.cerrado { opacity: .7; }
-.marca.sel { background: var(--tinta); color: var(--fondo); transform: translate(-50%, -50%) scale(1.18); }
-.mapa-calle { stroke-linecap: round; stroke-linejoin: round; }
-.colonia-txt { font: 600 11.5px Inter, sans-serif; color: var(--tenue); white-space: nowrap; transform: translate(-50%, -50%); text-shadow: 0 0 3px var(--sup-2), 0 0 3px var(--sup-2); pointer-events: none; letter-spacing: .02em; }
-.colonia-txt.calle { font-size: 10.5px; font-style: italic; font-weight: 500; opacity: .85; }
-.colonia-txt.hito { font-size: 11px; color: var(--tinta); }
-.mapa-pie { position: absolute; z-index: 500; left: 14px; right: 14px; bottom: var(--barra-esp); display: grid; gap: 8px; justify-items: center; pointer-events: none; }
+.marca.sel, [data-tema="oscuro"] .marca.sel { background: var(--tinta); color: var(--fondo); transform: translate(-50%, -50%) scale(1.18); }
+.colonia-txt { position: absolute; font: 650 12px Inter, sans-serif; color: var(--tenue); white-space: nowrap; transform: translate(-50%, -50%); text-shadow: 0 0 3px var(--mapa), 0 0 3px var(--mapa), 0 0 3px var(--mapa); pointer-events: none; }
+.colonia-txt.parque { font-size: 11px; font-weight: 600; color: #5d8a55; }
+.mapa-pie { position: absolute; z-index: 500; left: 14px; right: 14px; bottom: calc(var(--barra-esp) + 14px); display: grid; gap: 8px; justify-items: center; pointer-events: none; }
 .mapa-pie > * { pointer-events: auto; }
 .mapa-pista { display: inline-flex; align-items: center; gap: 8px; padding: 9px 15px; border-radius: 999px; background: var(--vidrio); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); font-size: 13.5px; font-weight: 600; box-shadow: var(--sombra-s); }
 .mapa-pista small { color: var(--tenue); font-weight: 450; }
@@ -430,7 +429,6 @@ body.sin-barra .barra { transform: translateY(calc(100% + 40px)); opacity: 0; po
 .mc-botones { display: flex; gap: 8px; margin-top: 10px; }
 .mc-botones .boton { flex: 1; height: 46px; }
 .mc-botones .redondo { width: 46px; height: 46px; box-shadow: none; background: var(--sup-2); }
-.nota-mapa { font-size: 11px; color: var(--tenue); background: color-mix(in srgb, var(--fondo) 85%, transparent); padding: 3px 10px; border-radius: 99px; }
 .filtros-h .grupo-f { margin-bottom: 20px; }
 .filtros-h h3 { font: 700 14px Inter, sans-serif; color: var(--tenue); margin-bottom: 10px; letter-spacing: 0; }
 .filtros-h .pie-f { position: sticky; bottom: calc(-1 * env(safe-area-inset-bottom) - 24px); margin: 0 -22px; padding: 12px 22px calc(env(safe-area-inset-bottom) + 18px); background: linear-gradient(transparent, var(--sup) 30%); display: flex; gap: 10px; }

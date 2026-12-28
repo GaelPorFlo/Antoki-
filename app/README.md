@@ -25,6 +25,6 @@ vendor/                supabase-js 2.120.1 y Leaflet 1.9.4 (mapa); fuentes/ Gaba
 - **Prefijo de tablas:** `antoki_`. RLS activado en todas.
 - **Funciones / Edge Functions:** ninguna. Las reglas viven en triggers de Postgres.
 - **Cuentas de prueba:** en demo basta un nombre. En Supabase se entra con correo (enlace o código de 6 dígitos).
-- **Mapa:** calles de OpenStreetMap (con crédito en el mapa). En modo oscuro se oscurecen con un filtro.
+- **Mapa:** propio y simplificado (`js/mapa-base.js` + `datos/mapa-morelia.json`), con datos abiertos de Overture Maps y OpenStreetMap (licencia ODbL, con crédito en el mapa). Para actualizarlo o agregar otra ciudad: `herramientas/generar-mapa.py`.
 - **Cambios:** sube `?v=` en `index.html` y la versión de caché en `sw.js` en cada cambio.
 - **Seguridad:** nunca subas la clave secreta (`sb_secret_`) ni la `service_role`.
